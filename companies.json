@@ -1,0 +1,27 @@
+{
+  "_comment": "Public job-board tokens. The first group is carried over from the reference project (verified there). The second group adds Rust / systems / backend-heavy companies - tokens not yet verified, a wrong token is simply skipped. Check any company with: python tools/find_board.py <name>. Roles outside India are filtered out at scoring time.",
+
+  "greenhouse": [
+    "netradyne", "devrev", "hackerrank", "druva", "slice", "observeai", "groww",
+    "porter", "sigmoid", "glance", "inmobi", "entrupy", "affle", "clear",
+    "databricks", "stripe", "elastic", "mongodb", "datadog", "zscaler", "okta",
+    "brex", "coinbase", "gitlab", "affirm", "airbnb", "block", "robinhood",
+    "lyft", "epicgames", "figma", "twilio", "asana", "instacart", "mercury",
+    "chime", "neo4j", "turing", "dropbox", "yugabyte", "ramp", "remote",
+
+    "cloudflare", "discord", "pinterest", "cockroachlabs", "samsara", "vercel",
+    "fastly", "sumologic", "pagerduty", "newrelic", "grafanalabs", "hashicorp",
+    "razorpay", "phonepe", "postman", "browserstack", "freshworks"
+  ],
+
+  "lever": [
+    "paytm", "meesho", "hevodata", "zeta", "porter", "mindtickle", "cred",
+    "fampay", "toptal", "spotify", "palantir"
+  ],
+
+  "ashby": [
+    "Sarvam", "Atlan", "Navi", "bounce", "leap",
+    "Snowflake", "Ramp", "notion", "Plaid", "vanta", "Redis", "miro",
+    "Supabase", "Neon", "Temporal", "Zed", "Linear", "OpenAI", "Cohere"
+  ]
+}
