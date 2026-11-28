@@ -60,6 +60,11 @@ NON_INDIA_RE = re.compile(
     re.I,
 )
 REMOTE_RE = re.compile(r"\b(remote|work from home|wfh|anywhere|distributed)\b", re.I)
+REMOTE_BODY_RE = re.compile(
+    r"(fully remote|100% remote|remote[- ]first|remote internship|remote intern\b|remote role|"
+    r"remote position|this is a remote|work from home|\bwfh\b|work remotely|remote \(india\)|remote - india)",
+    re.I,
+)
 BLR_RE = re.compile(r"\b(bangalore|bengaluru)\b", re.I)
 JUNIOR_OK_RE = re.compile(
     r"\b(sde\s*-?\s*(1|i)|software engineer\s*-?\s*(1|i)|engineer\s*-?\s*(1|i))\b", re.I
@@ -261,24 +266,31 @@ def score(job, cfg):
         if has_phrase(k, loc):
             s += v
 
-    # Location rule: Bangalore is fine in any mode (onsite / hybrid / WFH).
-    # Everywhere else - another Indian city, another state, another country - the
-    # internship must be remote.
+    # Location tagging. Nothing is dropped here any more: every internship is kept and
+    # tagged, and the dashboard's Location filter decides what to show.
+    #   bangalore -> Bangalore, any mode (onsite / hybrid / WFH)
+    #   remote    -> remote (from the location, or the description says so)
+    #   india     -> another Indian city, onsite
+    #   abroad    -> another country, onsite
     in_blr = bool(BLR_RE.search(loc))
     remote = bool(REMOTE_RE.search(loc))
-    if not in_blr and not remote:
-        # Location is just "India" (no city): accept only if the description says remote.
-        generic_india = bool(INDIA_RE.search(loc)) and not re.search(
-            r"\b(hyderabad|pune|chennai|mumbai|delhi|gurgaon|gurugram|noida|kolkata|ahmedabad|jaipur|"
-            r"kochi|coimbatore|indore|thiruvananthapuram|trivandrum|bhubaneswar|chandigarh|nagpur|"
-            r"mysore|mysuru)\b", loc)
-        if generic_india and REMOTE_RE.search(body[:1500]):
-            remote = True
-        else:
-            return None
-    abroad = bool(NON_INDIA_RE.search(loc)) and not in_blr
-    if abroad and remote:
+    if not in_blr and not remote and REMOTE_BODY_RE.search(body[:1500]):
+        remote = True
+    india_loc = bool(INDIA_RE.search(loc))
+    abroad = bool(NON_INDIA_RE.search(loc)) and not in_blr and not india_loc
+    if in_blr:
+        region = "bangalore"
+    elif remote:
+        region = "remote"
+    elif india_loc:
+        region = "india"
+    elif abroad:
+        region = "abroad"
+    else:
+        region = "unknown"
+    if remote and abroad:
         s += cfg.get("remoteAbroadPenalty", 0)
+    fit = in_blr or remote
 
     out = dict((k, v) for k, v in job.items() if k != "text")
     out.update({
@@ -291,6 +303,8 @@ def score(job, cfg):
         "bangalore": in_blr,
         "remote": remote,
         "abroad": abroad,
+        "region": region,
+        "fit": fit,
         "skills": matched[:8],
     })
     return out
@@ -326,7 +340,7 @@ def scan(seen=None):
 
     by_key = {}
     for j in scored:
-        k = j["company"] + "::" + j["title"].lower()
+        k = j["company"] + "::" + j["title"].lower() + "::" + (j.get("location") or "").lower()
         if k not in by_key or by_key[k]["score"] < j["score"]:
             by_key[k] = j
 
@@ -336,7 +350,7 @@ def scan(seen=None):
         j["isNew"] = j["firstSeen"] == TODAY
         jobs.append(j)
 
-    jobs.sort(key=lambda j: (not j["isNew"], not j["rust"], not j["bangalore"], -j["score"]))
+    jobs.sort(key=lambda j: (not j["fit"], not j["isNew"], not j["rust"], not j["bangalore"], -j["score"]))
     for j in jobs:
         seen[j["id"]] = j["firstSeen"]
     return jobs, seen
@@ -363,8 +377,10 @@ def main():
     fresh = sum(1 for j in jobs if j["isNew"])
     blr = sum(1 for j in jobs if j["bangalore"])
     rst = sum(1 for j in jobs if j["rust"])
-    print("kept %d internships (%d new today, %d in Bangalore, %d remote, %d Rust-related)"
-          % (len(jobs), fresh, blr, sum(1 for j in jobs if j["remote"]), rst))
+    print("kept %d internships (%d new today, %d Bangalore, %d remote, %d other India, %d abroad, %d Rust-related)"
+          % (len(jobs), fresh, blr, sum(1 for j in jobs if j["region"] == "remote"),
+             sum(1 for j in jobs if j["region"] == "india"),
+             sum(1 for j in jobs if j["region"] == "abroad"), rst))
 
 
 if __name__ == "__main__":

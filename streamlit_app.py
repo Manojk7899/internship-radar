@@ -136,10 +136,21 @@ with st.sidebar:
         index=2,
         help="Catches up on anything found while you were away, so missing a day costs nothing.",
     )
+    n_reg = {r: sum(1 for j in jobs if j.get("region") == r) for r in ("bangalore", "remote", "india", "abroad")}
     where = st.radio(
         "Location",
-        ["Bangalore + remote", "Bangalore only", "Remote only"],
-        help="Bangalore roles can be onsite, hybrid or WFH. Anywhere else must be remote.",
+        [
+            "Bangalore + remote",
+            "Bangalore only",
+            "Remote only",
+            "Other Indian cities (onsite)",
+            "Everything (any location)",
+        ],
+        help="Bangalore roles can be onsite, hybrid or WFH. Default view = Bangalore + remote.",
+    )
+    st.caption(
+        "In the last scan: Bangalore %d  ·  Remote %d  ·  Other India %d  ·  Abroad %d"
+        % (n_reg["bangalore"], n_reg["remote"], n_reg["india"], n_reg["abroad"])
     )
     hide_abroad = st.checkbox(
         "Hide remote roles tied to another country", value=False,
@@ -168,9 +179,13 @@ rows = []
 for j in jobs:
     if cutoff is not None and age_days(j.get("firstSeen")) > cutoff:
         continue
+    if where == "Bangalore + remote" and not (j.get("bangalore") or j.get("remote")):
+        continue
     if where == "Bangalore only" and not j.get("bangalore"):
         continue
     if where == "Remote only" and not j.get("remote"):
+        continue
+    if where == "Other Indian cities (onsite)" and j.get("region") != "india":
         continue
     if hide_abroad and j.get("abroad"):
         continue
@@ -201,7 +216,7 @@ tabs = st.tabs(["Open internships (%d)" % len(rows), "My applications"])
 
 with tabs[0]:
     if not rows:
-        st.info("Nothing matches these filters. Internships are rare on public boards - try \"All open internships\" and switch Location to Bangalore + remote.")
+        st.info("Nothing matches these filters. Internships are rare on public boards - try \"All open internships\" and set Location to \"Everything (any location)\".")
     for j in rows:
         age = age_days(j.get("firstSeen"))
         if age == 0:
@@ -211,6 +226,10 @@ with tabs[0]:
         else:
             badge = ""
         blr = " :blue-badge[Bangalore]" if j.get("bangalore") else ""
+        if j.get("region") == "india":
+            blr += " :gray-badge[Onsite - other city]"
+        elif j.get("region") == "abroad":
+            blr += " :gray-badge[Onsite - abroad]"
         if j.get("remote"):
             blr += " :violet-badge[Remote]" if not j.get("abroad") else " :red-badge[Remote - other country]"
         fresh = " :orange-badge[Rust]" if j.get("rust") else ""
