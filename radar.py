@@ -266,31 +266,26 @@ def score(job, cfg):
         if has_phrase(k, loc):
             s += v
 
-    # Location tagging. Nothing is dropped here any more: every internship is kept and
-    # tagged, and the dashboard's Location filter decides what to show.
-    #   bangalore -> Bangalore, any mode (onsite / hybrid / WFH)
-    #   remote    -> remote (from the location, or the description says so)
-    #   india     -> another Indian city, onsite
-    #   abroad    -> another country, onsite
+    # Location rule:
+    #   Bangalore -> keep, in any mode (onsite / hybrid / WFH)
+    #   anywhere else (other Indian city, other state, other country) -> keep ONLY if remote.
+    # Remote is detected from the location field, or from the description
+    # ("fully remote", "work from home", ...).
     in_blr = bool(BLR_RE.search(loc))
     remote = bool(REMOTE_RE.search(loc))
     if not in_blr and not remote and REMOTE_BODY_RE.search(body[:1500]):
         remote = True
+    if not in_blr and not remote:
+        return None
     india_loc = bool(INDIA_RE.search(loc))
+    # Remote role tied to another country (may need local work authorisation / timezone).
     abroad = bool(NON_INDIA_RE.search(loc)) and not in_blr and not india_loc
     if in_blr:
         region = "bangalore"
-    elif remote:
-        region = "remote"
-    elif india_loc:
-        region = "india"
-    elif abroad:
-        region = "abroad"
     else:
-        region = "unknown"
+        region = "remote"
     if remote and abroad:
         s += cfg.get("remoteAbroadPenalty", 0)
-    fit = in_blr or remote
 
     out = dict((k, v) for k, v in job.items() if k != "text")
     out.update({
@@ -304,7 +299,6 @@ def score(job, cfg):
         "remote": remote,
         "abroad": abroad,
         "region": region,
-        "fit": fit,
         "skills": matched[:8],
     })
     return out
@@ -350,7 +344,7 @@ def scan(seen=None):
         j["isNew"] = j["firstSeen"] == TODAY
         jobs.append(j)
 
-    jobs.sort(key=lambda j: (not j["fit"], not j["isNew"], not j["rust"], not j["bangalore"], -j["score"]))
+    jobs.sort(key=lambda j: (not j["isNew"], not j["rust"], not j["bangalore"], -j["score"]))
     for j in jobs:
         seen[j["id"]] = j["firstSeen"]
     return jobs, seen
@@ -377,10 +371,8 @@ def main():
     fresh = sum(1 for j in jobs if j["isNew"])
     blr = sum(1 for j in jobs if j["bangalore"])
     rst = sum(1 for j in jobs if j["rust"])
-    print("kept %d internships (%d new today, %d Bangalore, %d remote, %d other India, %d abroad, %d Rust-related)"
-          % (len(jobs), fresh, blr, sum(1 for j in jobs if j["region"] == "remote"),
-             sum(1 for j in jobs if j["region"] == "india"),
-             sum(1 for j in jobs if j["region"] == "abroad"), rst))
+    print("kept %d internships (%d new today, %d Bangalore, %d remote-only elsewhere, %d Rust-related)"
+          % (len(jobs), fresh, blr, sum(1 for j in jobs if j["region"] == "remote"), rst))
 
 
 if __name__ == "__main__":
