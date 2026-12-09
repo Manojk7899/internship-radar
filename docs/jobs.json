@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08T12:00:00.128361+00:00",
- "count": 5,
+ "updated": "2026-12-09T13:05:10.819935+00:00",
+ "count": 4,
  "jobs": [
   {
    "id": "lv-hevodata-993a3ed3-3014-432f-b0f4-28d300d58d9a",
@@ -92,32 +92,6 @@
    "abroad": false,
    "region": "bangalore",
    "skills": [
-    "software engineering"
-   ],
-   "firstSeen": "2026-11-29",
-   "isNew": false
-  },
-  {
-   "id": "gh-coinbase-8175873",
-   "company": "coinbase",
-   "title": "Software Engineer Intern",
-   "location": "Hybrid - Singapore",
-   "url": "https://www.coinbase.com/careers/positions/8175873?gh_jid=8175873",
-   "posted": "2026-11-13",
-   "score": 12,
-   "intern": true,
-   "rust": false,
-   "ppo": true,
-   "batchMatch": null,
-   "years": 0,
-   "bangalore": false,
-   "remote": true,
-   "abroad": true,
-   "region": "remote",
-   "skills": [
-    "postgres",
-    "docker",
-    "golang",
     "software engineering"
    ],
    "firstSeen": "2026-11-29",
