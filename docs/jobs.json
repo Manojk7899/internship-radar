@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15T20:34:36.438090+00:00",
- "count": 4,
+ "updated": "2026-12-16T12:39:28.788863+00:00",
+ "count": 3,
  "jobs": [
   {
    "id": "lv-hevodata-993a3ed3-3014-432f-b0f4-28d300d58d9a",
@@ -70,29 +70,6 @@
     "ci/cd",
     "open source",
     "javascript"
-   ],
-   "firstSeen": "2026-11-29",
-   "isNew": false
-  },
-  {
-   "id": "gh-hackerrank-8281055",
-   "company": "hackerrank",
-   "title": "AI Researcher Intern",
-   "location": "Onsite in Bangalore",
-   "url": "https://job-boards.greenhouse.io/hackerrank/jobs/8281055",
-   "posted": "2026-11-11",
-   "score": 23,
-   "intern": true,
-   "rust": false,
-   "ppo": false,
-   "batchMatch": null,
-   "years": 0,
-   "bangalore": true,
-   "remote": false,
-   "abroad": false,
-   "region": "bangalore",
-   "skills": [
-    "software engineering"
    ],
    "firstSeen": "2026-11-29",
    "isNew": false
