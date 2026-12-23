@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T07:41:48.445837+00:00",
- "count": 2,
+ "updated": "2026-12-23T07:30:26.340449+00:00",
+ "count": 1,
  "jobs": [
   {
    "id": "gh-entrupy-4796804007",
@@ -20,31 +20,6 @@
    "abroad": false,
    "region": "bangalore",
    "skills": [],
-   "firstSeen": "2026-11-29",
-   "isNew": false
-  },
-  {
-   "id": "lv-fampay-bbbbbfd2-1855-4991-82d5-84ef57607c24",
-   "company": "fampay",
-   "title": "Security Engineer Intern",
-   "location": "Bengaluru",
-   "url": "https://jobs.lever.co/fampay/bbbbbfd2-1855-4991-82d5-84ef57607c24",
-   "posted": "2026-09-23",
-   "score": 28,
-   "intern": true,
-   "rust": false,
-   "ppo": false,
-   "batchMatch": null,
-   "years": 0,
-   "bangalore": true,
-   "remote": false,
-   "abroad": false,
-   "region": "bangalore",
-   "skills": [
-    "ci/cd",
-    "open source",
-    "javascript"
-   ],
    "firstSeen": "2026-11-29",
    "isNew": false
   }
